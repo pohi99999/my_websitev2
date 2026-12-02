@@ -15,8 +15,12 @@ import type { PrivacyMeta } from '../components/privacy/PrivacyNotice';
 //    and the request bodies recorded in a real browser (POST .../view and .../event; fields o, sv, sdkn, sdkv, dp, r, en, ed);
 //  - the 24 hour hash, the stored data points and "no cross-site identifier": Vercel docs "Privacy and Compliance"
 //    (vercel.com/docs/analytics/privacy-policy, last updated 2026-06-26);
-//  - "12 months viewable history": the Vercel dashboard text in the Web Analytics enable dialog (read by Marveen 2026-12-02);
-//    it is a viewing window, NOT a retention period. The retention period itself is not stated here until a Vercel source is found;
+//  - the retention: Vercel docs "Limits and pricing for Web Analytics" (vercel.com/docs/analytics/limits-and-pricing, last updated
+//    2026-08-25, read by Aura 2026-12-02): the Reporting Window of a Pro team is 12 months, "the length of time that your analytics
+//    data is guaranteed to be stored and viewable", and "Vercel may store your data for longer periods". The team is on Pro (without
+//    the Plus add-on): the dashboard shows "Pro" and "12 months viewable history". So the notice says "at least 12 months, and
+//    possibly longer"; if the plan changes, this line changes with it. The docs overview (vercel.com/docs/analytics, last updated
+//    2026-08-11) also says Web Analytics "only stores anonymized data and does not use cookies";
 //  - legal basis (legitimate interest, GDPR Art. 6(1)(f)): owner decision, Telegram 19539;
 //  - the Android app shows the same web app: twa/README.md in the P-szakrajz repo (host p-szakrajz.vercel.app).
 // The evidence file is linked in the PR description.
@@ -113,7 +117,7 @@ export const PSZAKRAJZ_PRIVACY = {
     '- **A rajz- és árajánlat-fájlok a számítómotoron:** a 24 óránál régebbi fájlokat a motor a következő rajz- vagy ajánlatkészítéskor törli.',
     '- **A Pro előfizetés ellenőrzésének eredménye:** legfeljebb 10 percig, a motor memóriájában.',
     '- **A feltöltött kép:** a szerverünk nem tárolja.',
-    '- **Látogatottsági statisztika:** a látogató megkülönböztetésére szolgáló azonosítót a Vercel 24 óra után eldobja. A statisztika felületén az előzmények 12 hónapig nézhetők vissza.',
+    '- **Látogatottsági statisztika:** a Vercel az összesített mérési adatokat jelenlegi csomagunk szerint legalább 12 hónapig tárolja és jeleníti meg, és ennél tovább is tárolhatja; a látogató megkülönböztetésére szolgáló azonosítót 24 óra után eldobja.',
     '- **Technikai naplók:** a tárhely-szolgáltatók (Vercel, Render) a kérésekről saját technikai naplót vezetnek (például IP-cím, időpont, kért cím), a saját megőrzési idejük szerint.',
     '',
     '## 8. Az Ön jogai',
