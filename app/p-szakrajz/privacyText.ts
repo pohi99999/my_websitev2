@@ -5,11 +5,31 @@ import type { PrivacyMeta } from '../components/privacy/PrivacyNotice';
 // The source lines are listed in the PR description. The data controller block is copied verbatim from
 // app/p-search/privacyText.ts (owner decision, Telegram 15139: the same controller as P-Search).
 // The app's own UI is Hungarian only, so there is no English page yet.
+//
+// 1.1 (2026-12-02): Vercel Web Analytics switched on (Péter GO, Telegram 19537/19539), so section 2 no longer says
+// "no analytics", new section 3/A, the Vercel row in 6 and a bullet in 7. Sources of every new statement:
+//  - what the app hands to the analytics: pohi99999/P-szakrajz main @ 9fa5074, frontend/src/lib/analytics-events.ts
+//    (3 events, whitelisted keys, path-only URL via stripQueryBeforeSend) and components/analytics/WebAnalytics.tsx;
+//  - what the live script does and sends: https://p-szakrajz.vercel.app/ee94f0bc5df7cdc9/script.js (read 2026-12-02: no cookie,
+//    sessionStorage or IndexedDB code; localStorage only under __va_attribution on identify, which the app never calls),
+//    and the request bodies recorded in a real browser (POST .../view and .../event; fields o, sv, sdkn, sdkv, dp, r, en, ed);
+//  - the 24 hour hash, the stored data points and "no cross-site identifier": Vercel docs "Privacy and Compliance"
+//    (vercel.com/docs/analytics/privacy-policy, last updated 2026-06-26);
+//  - the retention: Vercel docs "Limits and pricing for Web Analytics" (vercel.com/docs/analytics/limits-and-pricing, last updated
+//    2026-08-25, read by Aura 2026-12-02): the Reporting Window of a Pro team is 12 months, "the length of time that your analytics
+//    data is guaranteed to be stored and viewable", and "Vercel may store your data for longer periods". The team is on Pro (without
+//    the Plus add-on): the dashboard shows "Pro" and "12 months viewable history". So the notice says "at least 12 months, and
+//    possibly longer"; if the plan changes, this line changes with it. The docs overview (vercel.com/docs/analytics, last updated
+//    2026-08-11) also says Web Analytics "only stores anonymized data and does not use cookies";
+//  - legal basis (legitimate interest, GDPR Art. 6(1)(f)): owner decision, Telegram 19539;
+//  - the Android app shows the same web app: twa/README.md in the P-szakrajz repo (host p-szakrajz.vercel.app).
+// The evidence file is linked in the PR description.
 
 export const PSZAKRAJZ_PRIVACY_META: PrivacyMeta = {
-  // 1.0, owner decision (Telegram 15139, 2026-11-12). If the merge lands later, the date moves to the merge day.
-  effective: { hu: '2026. november 12.', en: 'November 12, 2026' },
-  version: '1.0',
+  // 1.1: effective on the day the analytics notice goes live (2026-12-02, owner decision Telegram 19537). If the merge
+  // lands on another day, the date moves to the deploy day. 1.0 was effective 2026-11-12 (Telegram 15139).
+  effective: { hu: '2026. december 2.', en: 'December 2, 2026' },
+  version: '1.1',
 };
 
 export const PSZAKRAJZ_PRIVACY = {
@@ -26,9 +46,10 @@ export const PSZAKRAJZ_PRIVACY = {
     '## 2. Röviden',
     '',
     '- Az alkalmazás nem kér regisztrációt vagy belépést, felhasználói fiókot nem kezel.',
-    '- Sütit, analitikai vagy hirdetési követőt nem használ.',
+    '- Sütit és hirdetési követőt nem használ.',
+    '- A használat összesített méréséhez sütik nélküli látogatottsági statisztikát használ (Vercel Web Analytics), amely személyes adatot nem tartalmaz (lásd a 3/A. pontot).',
     '- A mentett projektjei és a beállításai az Ön készülékén maradnak.',
-    '- Adat csak akkor megy ki a készülékről, ha Ön elindít egy funkciót: skicc-felismerés, árkalkuláció, rajz (DXF) vagy árajánlat (PDF) készítése, illetve a Pro előfizetés ellenőrzése.',
+    '- A 3. pontban leírt adatok (fotó, méretek, árajánlat adatai) csak akkor mennek ki a készülékről, ha Ön elindít egy funkciót: skicc-felismerés, árkalkuláció, rajz (DXF) vagy árajánlat (PDF) készítése, illetve a Pro előfizetés ellenőrzése.',
     '',
     '## 3. Milyen adat hová kerül',
     '',
@@ -43,6 +64,24 @@ export const PSZAKRAJZ_PRIVACY = {
     'A feltöltött fotót az alkalmazás a küldés előtt a készüléken kicsinyíti és újrakódolja, ilyenkor a fájl metaadatai (például a fotó készítésének helye) nem mennek tovább. Ha a böngésző a képet nem tudja beolvasni (például HEIC formátumnál), az alkalmazás az eredeti fájlt küldheti el, a benne tárolt metaadatokkal együtt. Ezt elkerülheti, ha JPEG vagy PNG képet tölt fel.',
     '',
     'A skicc-felismerés túlterhelés elleni korlátjához a szerverfüggvény a kérés IP-címét a memóriájában tartja; lemezre nem írja.',
+    '',
+    '## 3/A. Látogatottsági statisztika (Vercel Web Analytics)',
+    '',
+    'Az alkalmazás használatának összesített méréséhez a Vercel Web Analytics szolgáltatást használjuk. Azt szeretnénk látni, hányan használják az alkalmazást, milyen eszközről, és mely funkciókat érik el, hogy a fejlesztést erre alapozhassuk. Ez az Android-alkalmazásra is vonatkozik, mert az ugyanazt a webes alkalmazást jeleníti meg.',
+    '',
+    'A mérés a következőket rögzíti:',
+    '',
+    '- **Oldalmegnyitás:** az időpontot, az oldal webcímét a lekérdezés-paraméterek nélkül (például `/projects`), az oldal útvonalát, külső oldalról érkezésnél a hivatkozó oldal webcímét, valamint a mérőszkript és a mérést végző programcsomag (`@vercel/analytics`) verzióját.',
+    '- **Az Ön eszközéről:** az operációs rendszert és a böngészőt (verzióval), az eszköz típusát (mobil, asztali vagy tablet), és a földrajzi helyet ország, régió és város szintjén. Ezeket a Vercel állapítja meg a kérésből.',
+    '- **Három esemény:** amikor Ön elkészít egy rajzot, letölt egy árajánlat-PDF-et, vagy megnyomja a Pro előfizetés illetve a vásárlás-visszaállítás gombját. Az eseményhez csak rövid, kódolt jellemzők tartoznak: honnan indult (szekrény-tervező vagy konyhatervező), a bútortípus kódja (például `gardrob`), a konyha moduljainak száma, illetve a Pro gombnál az, hogy vásárlás vagy visszaállítás volt. Az eseményhez az oldalmegnyitás fenti adatai (az oldal webcíme lekérdezés nélkül, az útvonal, külső hivatkozónál a hivatkozó webcíme) is tartoznak.',
+    '',
+    '**Amit a mérés nem rögzít:** az Ön nevét, címét, elérhetőségét, az ügyfelei adatait, a megjegyzéseket, a műhely nevét, a méreteket, az árakat, a fájlneveket, a mentett projektek azonosítóit és a feltöltött képet. Ezeket az alkalmazás a mérésnek nem adja át.',
+    '',
+    '**Azonosítás és sütik:** a Vercel közlése szerint a látogatót a kérésből képzett azonosító (hash) különbözteti meg, amelyet 24 óra elteltével automatikusan eldob, és a mérés nem követi a látogatót más alkalmazások vagy weboldalak között. A mérés nem használ sütiket, és nem tárol adatot az Ön készülékén.',
+    '',
+    '**Jogalap:** az adatkezelő jogos érdeke (GDPR 6. cikk (1) bekezdés f) pontja): az alkalmazás használatának összesített megismerése és a fejlesztés irányának megválasztása.',
+    '',
+    '**Adatfeldolgozó:** a Vercel Inc., amely a webes alkalmazás tárhelye is (lásd a 6. pontot).',
     '',
     '## 4. Mi marad az Ön készülékén',
     '',
@@ -65,7 +104,7 @@ export const PSZAKRAJZ_PRIVACY = {
     '',
     '| Szolgáltató | Feladat |',
     '|---|---|',
-    '| Vercel | a webes alkalmazás és a skicc-felismerő szerverfüggvény üzemeltetése |',
+    '| Vercel | a webes alkalmazás és a skicc-felismerő szerverfüggvény üzemeltetése, valamint a látogatottsági statisztika (Vercel Web Analytics) szolgáltatása |',
     '| Google (Gemini API) | skicc-felismerés |',
     '| Render | a számítómotor üzemeltetése (árkalkuláció, DXF, PDF, Pro-ellenőrzés) |',
     '| Google (Google Play) | az Android-alkalmazás terjesztése, az előfizetés és a fizetés |',
@@ -78,6 +117,7 @@ export const PSZAKRAJZ_PRIVACY = {
     '- **A rajz- és árajánlat-fájlok a számítómotoron:** a 24 óránál régebbi fájlokat a motor a következő rajz- vagy ajánlatkészítéskor törli.',
     '- **A Pro előfizetés ellenőrzésének eredménye:** legfeljebb 10 percig, a motor memóriájában.',
     '- **A feltöltött kép:** a szerverünk nem tárolja.',
+    '- **Látogatottsági statisztika:** a Vercel az összesített mérési adatokat jelenlegi csomagunk szerint legalább 12 hónapig tárolja és jeleníti meg, és ennél tovább is tárolhatja; a látogató megkülönböztetésére szolgáló azonosítót 24 óra után eldobja.',
     '- **Technikai naplók:** a tárhely-szolgáltatók (Vercel, Render) a kérésekről saját technikai naplót vezetnek (például IP-cím, időpont, kért cím), a saját megőrzési idejük szerint.',
     '',
     '## 8. Az Ön jogai',
@@ -93,5 +133,7 @@ export const PSZAKRAJZ_PRIVACY = {
     '## 10. Változások',
     '',
     'Ha a tájékoztató érdemben változik, ezen az oldalon jelezzük.',
+    '',
+    '**1.1-es változat (2026. december 2.):** a látogatottsági statisztika bevezetése miatt új a 3/A. pont, és módosult a 2., a 6. és a 7. pont.',
   ].join('\n'),
 };
