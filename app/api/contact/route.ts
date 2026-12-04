@@ -4,6 +4,7 @@ import { Redis } from '@upstash/redis';
 import { budgetStore } from '../chat/budget';
 import { Ratelimit } from '@upstash/ratelimit';
 import { isAllowedOrigin } from '../../lib/allowedOrigin';
+import { getClientIp } from '../../lib/clientIp';
 
 export { isAllowedOrigin };
 
@@ -66,26 +67,6 @@ function asNonEmptyString(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length ? trimmed : null;
-}
-
-// Behind Cloudflare x-real-ip is one of its exit addresses, so one visitor spread over several keys and strangers shared
-// one (measured 2026-11-05: a browser got 4 messages through instead of 2). On the vercel.app address nothing sets this
-// header, so a caller can forge it there and step around the per-visitor limit; the daily limit counts all of them.
-function getClientIp(req: Request): string {
-  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) return cfIp;
-
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const ips = forwardedFor.split(',');
-    const last = ips[ips.length - 1]?.trim();
-    if (last) return last;
-  }
-
-  return 'unknown';
 }
 
 export function checkRateLimitFixed(
