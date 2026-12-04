@@ -78,6 +78,22 @@ const Portfolio = () =>
   type Lang = 'hu' | 'en' | 'de';
   const newWebRefs: { id: string; img: string; href: string; ownProduct?: boolean; imgLeft?: boolean; title: Record<Lang, string>; alt: Record<Lang, string>; desc: Record<Lang, string>; tags: Record<Lang, string[]> }[] = [
     // 2026-11: the descriptions name only what the live sites show (measured 11-20), no figures or results.
+    // HOMLAMED (2026-12-04, Péter 19724/19727, the client agreed): only what homlamed.vercel.app shows in hu/en
+    // that day. No prices: the site itself says "Ár: hamarosan" and that the service is under development.
+    {
+      id: 'homlamed',
+      img: '/homlamed.webp',
+      // no own domain yet; the root redirects to /hu (measured 2026-12-04)
+      href: 'https://homlamed.vercel.app/',
+      title: { hu: 'HOMLAMED', en: 'HOMLAMED', de: 'HOMLAMED' },
+      alt: { hu: 'A HOMLAMED weboldalának nyitóképe', en: 'Home page of the HOMLAMED website', de: 'Startseite der Website von HOMLAMED' },
+      desc: {
+        hu: 'Fejlesztés alatt álló platform, amelyen az egészség, a mozgás, a táplálkozás és a jóllét egy helyen követhető. Háromnyelvű weboldal (magyar, angol, francia) csomagokkal; a funkciók a saját adatokkal kipróbálhatók, és az adatok a készüléken maradnak.',
+        en: 'A platform under development for following health, fitness, nutrition and well-being in one place. A website in three languages (Hungarian, English, French) with plans; the features can be tried on your own data, and the data stays on your device.',
+        de: 'Eine Plattform in Entwicklung, mit der sich Gesundheit, Bewegung, Ernährung und Wohlbefinden an einem Ort verfolgen lassen. Website in drei Sprachen (Ungarisch, Englisch, Französisch) mit Paketen; die Funktionen lassen sich mit eigenen Daten ausprobieren, und die Daten bleiben auf dem Gerät.',
+      },
+      tags: { hu: [ 'Három nyelv', 'Kipróbálható funkciók', 'Fejlesztés alatt' ], en: [ 'Three languages', 'Features to try', 'In development' ], de: [ 'Drei Sprachen', 'Funktionen zum Ausprobieren', 'In Entwicklung' ] },
+    },
     {
       id: 'homlamentor',
       img: '/homolamentor.webp',
@@ -437,7 +453,7 @@ const Portfolio = () =>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Newest references (localized): HOMLAMENTOR, PontMás, Bé-Da Klíma, P-Szakrajz, Hári Attila */ }
+            {/* Newest references (localized): HOMLAMED, HOMLAMENTOR, PontMás, Bé-Da Klíma, P-Szakrajz, Hári Attila */ }
             { newWebRefs.map( ( ref ) => (
               <div key={ ref.id } className="group relative bg-black/40 backdrop-blur-xl rounded-2xl overflow-hidden border border-white/[0.08] hover:border-[#00e5ff]/50 transition-all duration-300 hover:-translate-y-2">
                 <div className="relative h-48 overflow-hidden">
