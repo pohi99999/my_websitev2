@@ -43,11 +43,19 @@ test.describe('whom the per-visitor limit counts', () => {
     expect((await send({ 'x-forwarded-for': '198.51.100.7, 198.51.100.3' })).status).toBe(429);
   });
 
-  test('a forged header steps around the visitor limit, but the daily limit still stops at 50', async () => {
+  // 2026-12-04 (kanban 1e09a125): cf-connecting-ip counts only when x-real-ip is a Cloudflare address, so a forged
+  // header sent straight to *.vercel.app no longer steps around the visitor limit. Before, this case reached 50.
+  test('a forged header without a Cloudflare x-real-ip does not pick its own key', async () => {
+    expect((await send({ 'cf-connecting-ip': '203.0.113.1', 'x-real-ip': '198.51.100.1' })).status).toBe(500);
+    expect((await send({ 'cf-connecting-ip': '203.0.113.2', 'x-real-ip': '198.51.100.1' })).status).toBe(500);
+    expect((await send({ 'cf-connecting-ip': '203.0.113.3', 'x-real-ip': '198.51.100.1' })).status).toBe(429);
+  });
+
+  test('the daily limit still stops at 50 across real Cloudflare visitors', async () => {
     for (let i = 1; i <= 50; i++) {
-      expect((await send({ 'cf-connecting-ip': `203.0.113.${i}` })).status, `message ${i}`).toBe(500);
+      expect((await send({ 'cf-connecting-ip': `203.0.113.${i}`, 'x-real-ip': '172.64.0.1' })).status, `message ${i}`).toBe(500);
     }
-    const over = await send({ 'cf-connecting-ip': '203.0.113.51' });
+    const over = await send({ 'cf-connecting-ip': '203.0.113.51', 'x-real-ip': '172.64.0.1' });
     expect(over.status).toBe(429);
     expect((await over.json()).error).toContain('Daily message limit');
   });

@@ -6,20 +6,7 @@ import { isAllowedOrigin } from '../../lib/allowedOrigin';
 import { configuratorBudget, dailyBudget, type BudgetSource } from './budget';
 import { CONFIGURATOR_PROMPT, answer, keywordAnswer, parseModelChoice, readText } from './configurator';
 import type { FallbackReason } from '../../lib/configurator';
-
-function getClientIp(req: NextRequest): string {
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const ips = forwarded.split(',');
-    return ips[ips.length - 1]?.trim() ?? 'unknown';
-  }
-  return 'unknown';
-}
-
-
+import { getClientIp } from '../../lib/clientIp';
 
 // ── Handler ─────────────────────────────────────────────────────────────────
 interface ChatMessage {
