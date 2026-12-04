@@ -97,7 +97,7 @@ const Portfolio = () =>
       img: '/pontmas.webp',
       // the headline sits on the left of the screenshot: a narrow card keeps that side, not the middle
       imgLeft: true,
-      href: 'https://pontmas.vercel.app/',
+      href: 'https://pontmas.hu/',
       title: { hu: 'PontMás Alapítvány', en: 'PontMás Foundation', de: 'PontMás Stiftung' },
       // the children's photo in the site's hero is blurred in this screenshot on purpose
       alt: { hu: 'A PontMás Alapítvány weboldalának nyitóképe', en: 'Home page of the PontMás Foundation website', de: 'Startseite der Website der PontMás Stiftung' },
