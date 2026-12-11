@@ -93,7 +93,7 @@ export default function BusinessPrivacyPage() {
           <List>
             <li>Google, for sending and receiving e-mail (Gmail);</li>
             <li>Anthropic, whose AI assistant Claude helps us prepare and check the list of businesses and the messages;</li>
-            <li>Microsoft (OneDrive) and GitHub, where our working files, including the contact list, are stored;</li>
+            <li>Microsoft (OneDrive and GitHub), where our working files, including the contact list, are stored;</li>
             <li>Telegram, which we use for internal notifications about this work.</li>
           </List>
           <p>We may also disclose data where the law requires it.</p>

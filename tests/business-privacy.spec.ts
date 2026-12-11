@@ -32,7 +32,7 @@ test('the text is for Irish businesses: no British register, law or authority', 
   for (const kept of ['12 months from our last message', '2 years from the last contact', 'for as long as we send marketing messages']) expect(text).toContain(kept);
   expect(text).not.toMatch(/TO BE CONFIRMED|within 30 days/);
   const providers = await page.locator('section', { has: page.getByRole('heading', { name: 'Who receives it' }) }).getByRole('listitem').allInnerTexts();
-  expect(providers.map((line) => line.split(/, | for /)[0])).toEqual(['Google', 'Anthropic', 'Microsoft (OneDrive) and GitHub', 'Telegram']);
+  expect(providers.map((line) => line.split(/, | for /)[0])).toEqual(['Google', 'Anthropic', 'Microsoft (OneDrive and GitHub)', 'Telegram']);
   await expect(page.getByTestId('right-to-object')).toContainText('You can object at any time');
 });
 
