@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // The English notice for the Irish businesses our letters go to (Marveen 11805). It is reached from the letter
-// alone, speaks to Irish businesses only, and shows what is not settled yet.
+// alone, speaks to Irish businesses only, and names every provider the data goes to.
 
 const PATH = '/en/business-privacy';
 
@@ -30,6 +30,9 @@ test('the text is for Irish businesses: no British register, law or authority', 
   expect(text).not.toMatch(/\bUK\b|United Kingdom|Companies House|Information Commissioner|ico\.org/);
   expect(text).toContain('Data Protection Commission');
   for (const kept of ['12 months from our last message', '2 years from the last contact', 'for as long as we send marketing messages']) expect(text).toContain(kept);
+  expect(text).not.toMatch(/TO BE CONFIRMED|within 30 days/);
+  const providers = await page.locator('section', { has: page.getByRole('heading', { name: 'Who receives it' }) }).getByRole('listitem').allInnerTexts();
+  expect(providers.map((line) => line.split(/[ ,]/)[0])).toEqual(['Google', 'Anthropic', 'Microsoft', 'Telegram']);
   await expect(page.getByTestId('right-to-object')).toContainText('You can object at any time');
 });
 

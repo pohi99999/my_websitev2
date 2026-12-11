@@ -1,18 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { notFound } from 'next/navigation';
 
 // The notice the Irish businesses of our outreach letters are pointed to (GDPR Article 14). English only, linked
 // from the letter alone: noindex, not in the menu, not in the sitemap. The text is the first part of Aura's draft
 // (2026-12-11) without its British parts: we write to Irish businesses only (Péter, 2026-12-11).
+// What it says of each provider's transfers is what that provider's own page says (read 2026-12-11).
 // Its own static route with no client component, not a case of the [[...slug]] catch-all: see app/en/labor/page.tsx.
-
-/**
- * The cloud storage or backup provider that receives the list, as one line of "Who receives it".
- * null = not settled yet: the page shows a loud mark in its place and is not served on the live site.
- * Settled with no such provider: an empty string, and the line is left out.
- */
-const CLOUD_PROVIDER: string | null = null;
 
 const EMAIL = 'info@pohankaestarsa.com';
 const PATH = '/en/business-privacy';
@@ -58,8 +51,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const List = ({ children }: { children: ReactNode }) => <ul className="list-disc space-y-2 pl-5">{children}</ul>;
 
 export default function BusinessPrivacyPage() {
-  if (CLOUD_PROVIDER === null && process.env.VERCEL_ENV === 'production') notFound();
-
   return (
     // a div, not a second <main>: the layout's #main-content is the page's main landmark
     <div lang="en" className="min-h-screen bg-slate-950 px-6 pb-16 pt-24 text-white">
@@ -102,25 +93,29 @@ export default function BusinessPrivacyPage() {
           <List>
             <li>Google, for sending and receiving e-mail (Gmail);</li>
             <li>Anthropic, whose AI assistant Claude helps us prepare and check the list of businesses and the messages;</li>
-            {CLOUD_PROVIDER === null ? (
-              <li>
-                <mark className="rounded bg-amber-300 px-1.5 py-0.5 font-bold text-slate-950" data-testid="todo">
-                  [TO BE CONFIRMED: cloud storage or backup provider, if any]
-                </mark>
-              </li>
-            ) : (
-              CLOUD_PROVIDER && <li>{CLOUD_PROVIDER}</li>
-            )}
+            <li>Microsoft (OneDrive), where our working files, including the contact list, are stored;</li>
+            <li>Telegram, which we use for internal notifications about this work.</li>
           </List>
           <p>We may also disclose data where the law requires it.</p>
         </Section>
 
         <Section title="Transfers outside the EEA">
           <p>
-            These providers may process data in the United States. Google states that it relies on the EU-U.S. Data Privacy Framework and on
-            standard contractual clauses; Anthropic states that it relies on adequacy decisions or standard contractual clauses. Details:{' '}
-            <Out href="https://policies.google.com/privacy/frameworks">policies.google.com/privacy/frameworks</Out> and{' '}
-            <Out href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</Out>.
+            Google, Anthropic and Microsoft may process data in the United States. Google states that it relies on the EU-U.S. Data Privacy
+            Framework and on standard contractual clauses; Anthropic states that it relies on adequacy decisions or standard contractual
+            clauses; Microsoft states that it complies with the EU-U.S. Data Privacy Framework and uses safeguards such as standard
+            contractual clauses.
+          </p>
+          <p>
+            Telegram states that it stores the data of users who signed up in the EEA in data centres in the Netherlands, and that it may
+            share personal data with its group companies in the British Virgin Islands and Dubai under standard contractual clauses approved by
+            the European Commission.
+          </p>
+          <p>
+            Details: <Out href="https://policies.google.com/privacy/frameworks">policies.google.com/privacy/frameworks</Out>,{' '}
+            <Out href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</Out>,{' '}
+            <Out href="https://www.microsoft.com/en-us/privacy/privacystatement">microsoft.com/en-us/privacy/privacystatement</Out> and{' '}
+            <Out href="https://telegram.org/privacy/eu">telegram.org/privacy/eu</Out>.
           </p>
         </Section>
 
@@ -150,8 +145,7 @@ export default function BusinessPrivacyPage() {
 
         <Section title="Complaints">
           <p>
-            Please tell us first at <Mail />; we will acknowledge your complaint within 30 days and tell you the outcome. You may also complain
-            to a supervisory authority:
+            Please tell us first at <Mail />. You may also complain to a supervisory authority:
           </p>
           <List>
             <li>
