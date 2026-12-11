@@ -29,7 +29,7 @@ async function hydrationErrors(page: Page, path: string): Promise<string[]> {
   return errors.filter((m) => /#41[0-9]|#42[0-9]|hydrat/i.test(m));
 }
 
-for (const path of ['/impresszum', '/en/impresszum', '/de/impresszum', '/adatvedelmi-nyilatkozat', '/en/adatvedelmi-nyilatkozat', '/kapcsolat', '/aszf']) {
+for (const path of ['/impresszum', '/en/impresszum', '/de/impresszum', '/adatvedelmi-nyilatkozat', '/en/adatvedelmi-nyilatkozat', '/kapcsolat', '/aszf', '/en/business-privacy']) {
   test(`${path} hydrates with the addresses rewritten`, async ({ page }) => {
     expect(await hydrationErrors(page, path)).toEqual([]);
     await expect(page.locator('body')).toContainText('info@pohankaestarsa.com');
