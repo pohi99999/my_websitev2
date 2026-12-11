@@ -93,7 +93,7 @@ export default function BusinessPrivacyPage() {
           <List>
             <li>Google, for sending and receiving e-mail (Gmail);</li>
             <li>Anthropic, whose AI assistant Claude helps us prepare and check the list of businesses and the messages;</li>
-            <li>Microsoft (OneDrive), where our working files, including the contact list, are stored;</li>
+            <li>Microsoft (OneDrive) and GitHub, where our working files, including the contact list, are stored;</li>
             <li>Telegram, which we use for internal notifications about this work.</li>
           </List>
           <p>We may also disclose data where the law requires it.</p>
@@ -101,10 +101,11 @@ export default function BusinessPrivacyPage() {
 
         <Section title="Transfers outside the EEA">
           <p>
-            Google, Anthropic and Microsoft may process data in the United States. Google states that it relies on the EU-U.S. Data Privacy
-            Framework and on standard contractual clauses; Anthropic states that it relies on adequacy decisions or standard contractual
-            clauses; Microsoft states that it complies with the EU-U.S. Data Privacy Framework and uses safeguards such as standard
-            contractual clauses.
+            Google, Anthropic, Microsoft and GitHub may process data in the United States. Google states that it complies with the EU-U.S.
+            Data Privacy Framework and relies on standard contractual clauses where required; Anthropic states that it relies on adequacy
+            decisions or standard contractual clauses; Microsoft states that it complies with the EU-U.S. Data Privacy Framework and uses
+            safeguards such as standard contractual clauses; GitHub states that it complies with the EU-U.S. Data Privacy Framework and
+            generally relies on standard contractual clauses.
           </p>
           <p>
             Telegram states that it stores the data of users who signed up in the EEA in data centres in the Netherlands, and that it may
@@ -114,7 +115,11 @@ export default function BusinessPrivacyPage() {
           <p>
             Details: <Out href="https://policies.google.com/privacy/frameworks">policies.google.com/privacy/frameworks</Out>,{' '}
             <Out href="https://www.anthropic.com/legal/privacy">anthropic.com/legal/privacy</Out>,{' '}
-            <Out href="https://www.microsoft.com/en-us/privacy/privacystatement">microsoft.com/en-us/privacy/privacystatement</Out> and{' '}
+            <Out href="https://www.microsoft.com/en-us/privacy/privacystatement">microsoft.com/en-us/privacy/privacystatement</Out>,{' '}
+            <Out href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+              GitHub General Privacy Statement
+            </Out>{' '}
+            and{' '}
             <Out href="https://telegram.org/privacy/eu">telegram.org/privacy/eu</Out>.
           </p>
         </Section>
