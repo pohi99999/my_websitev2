@@ -15,13 +15,13 @@ export default function KapcsolatClient() {
   const [business, setBusiness] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState({ state: "idle", message: "" });
-  const ready = useFormReady(
+  const { ready, read } = useFormReady(
     { name: "#contact-name", email: "#contact-email", need: "#contact-need", business: "#contact-business" },
     (typed) => {
-      if (typed.name) setName(typed.name);
-      if (typed.email) setEmail(typed.email);
-      if (typed.need) setNeed(typed.need);
-      if (typed.business) setBusiness(typed.business);
+      if (typed.name !== undefined) setName(typed.name);
+      if (typed.email !== undefined) setEmail(typed.email);
+      if (typed.need !== undefined) setNeed(typed.need);
+      if (typed.business !== undefined) setBusiness(typed.business);
     },
   );
 
@@ -98,6 +98,7 @@ export default function KapcsolatClient() {
 
   async function onSubmit(e) {
     e.preventDefault();
+    const typed = read();
     setStatus({ state: "sending", message: ui.sending });
 
     try {
@@ -108,11 +109,11 @@ export default function KapcsolatClient() {
         ? `${externalApiBase.replace(/\/$/, "")}/api/contact`
         : "/api/contact";
 
-      const message = buildQuoteMessage(language, needLabels[need], business, email, "contact");
+      const message = buildQuoteMessage(language, needLabels[typed.need], typed.business, typed.email, "contact");
       const res = await fetch(contactUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message, website })
+        body: JSON.stringify({ name: typed.name, email: typed.email, message, website })
       });
 
       const data = await res.json().catch(() => ({}));

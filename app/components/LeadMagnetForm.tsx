@@ -114,8 +114,16 @@ export default function LeadMagnetForm() {
     email: ''
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const ready = useFormReady(
-    { industry: '#industry', size: 'input[name="size"]:checked' },
+  // only the fields of the step on the screen are found
+  const { ready, read } = useFormReady(
+    {
+      industry: '#industry',
+      size: 'input[name="size"]:checked',
+      pain_points: '#pain_points',
+      goals: 'input[name="goals"]:checked',
+      name: '#name',
+      email: '#email',
+    },
     (typed) => setFormData((prev) => ({ ...prev, ...typed })),
   );
 
@@ -126,6 +134,7 @@ export default function LeadMagnetForm() {
   };
 
   const nextStep = () => {
+    read();
     setStep(prev => prev + 1);
   };
 
@@ -135,6 +144,7 @@ export default function LeadMagnetForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const typed = read();
     setStatus('submitting');
     try {
       // POST to local API route for rate-limiting
@@ -143,7 +153,7 @@ export default function LeadMagnetForm() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, ...typed }),
       });
       
       if (res.ok) {
