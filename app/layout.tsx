@@ -9,10 +9,10 @@ import DeferredLayoutEnhancements from './components/DeferredLayoutEnhancements'
 import LenisProvider from './components/LenisProvider';
 import { LanguageProvider } from './context/LanguageContext';
 import { cookies, headers } from 'next/headers';
-import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import BrunellaChat from './components/BrunellaChat';
 import GoogleAnalytics from './components/GoogleAnalytics';
+import VercelAnalytics from './components/VercelAnalytics';
 import CookieConsent from './components/CookieConsent';
 import { CONSENT_FLAG_SCRIPT } from './lib/consentFlag';
 
@@ -259,7 +259,7 @@ export default async function RootLayout ( {
           <BrunellaChat />
           <CookieConsent />
         </LanguageProvider>
-        {shouldLoadVercelAnalytics ? <Analytics /> : null}
+        {shouldLoadVercelAnalytics ? <VercelAnalytics /> : null}
         {/* Service Worker regisztráció */}
         <Script id="sw-register" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `if ('serviceWorker' in navigator) {
               window.addEventListener('load', function() {
