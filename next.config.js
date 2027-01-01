@@ -52,6 +52,9 @@ const nextConfig = {
       { source: '/p-search/privacy', destination: '/p-search/adatvedelem', permanent: true },
       { source: '/en/p-search/adatvedelem', destination: '/en/p-search/privacy', permanent: true },
       { source: '/de/p-search/:path*', destination: '/en/p-search/privacy', permanent: true },
+      // The notice for the businesses we write to is English only: the switcher leads to the site's own notice.
+      { source: '/business-privacy', destination: '/adatvedelmi-nyilatkozat', permanent: false },
+      { source: '/de/business-privacy', destination: '/de/adatvedelmi-nyilatkozat', permanent: false },
     ];
   },
   async headers() {
