@@ -2,6 +2,7 @@
 
 import { Mail, MessageCircle, Phone, MapPin } from "lucide-react";
 import { useState } from "react";
+import { SubmitLabel, useFormReady } from "../components/FormReady";
 import { useLanguage } from "../context/LanguageContext";
 import { CTA_LOCATIONS, FORM_STATUSES, FORMS, PAGE_NAMES, trackCtaClick, trackFormSubmit } from "../lib/analytics";
 import { buildQuoteMessage, QUOTE_LIMITS, QUOTE_NEED_LABELS, whatsappHref } from "../lib/quoteRequest";
@@ -14,6 +15,15 @@ export default function KapcsolatClient() {
   const [business, setBusiness] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState({ state: "idle", message: "" });
+  const ready = useFormReady(
+    { name: "#contact-name", email: "#contact-email", need: "#contact-need", business: "#contact-business" },
+    (typed) => {
+      if (typed.name) setName(typed.name);
+      if (typed.email) setEmail(typed.email);
+      if (typed.need) setNeed(typed.need);
+      if (typed.business) setBusiness(typed.business);
+    },
+  );
 
   const ui =
     language === "en"
@@ -195,7 +205,7 @@ export default function KapcsolatClient() {
           <div className="glass-panel p-8 rounded-2xl backdrop-blur-md bg-black/40 border border-white/10">
             <h2 className="text-2xl font-bold mb-6">{ui.formTitle}</h2>
 
-            <form onSubmit={onSubmit} className="space-y-6">
+            <form method="post" onSubmit={onSubmit} className="space-y-6">
               <div>
                 <label htmlFor="contact-name" className="block text-gray-300 mb-2">{ui.name}</label>
                 <input
@@ -285,10 +295,11 @@ export default function KapcsolatClient() {
 
               <button
                 type="submit"
-                disabled={isSending}
+                disabled={!ready || isSending}
+                data-wait={ready ? undefined : ""}
                 className="btn-primary w-full justify-center text-lg disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isSending ? ui.sendingBtn : ui.submitBtn}
+                <SubmitLabel ready={ready} language={language}>{isSending ? ui.sendingBtn : ui.submitBtn}</SubmitLabel>
               </button>
             </form>
           </div>

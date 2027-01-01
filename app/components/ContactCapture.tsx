@@ -14,6 +14,7 @@ import
 import { useLanguage } from '../context/LanguageContext';
 import { buildQuoteMessage, QUOTE_LIMITS, QUOTE_NEED_LABELS, QUOTE_NEEDS, whatsappHref } from '../lib/quoteRequest';
 import { CONFIGURATOR_PREFILL_EVENT, type ConfiguratorPrefill } from '../lib/configuratorUi';
+import { SubmitLabel, useFormReady } from './FormReady';
 import WebMcpQuoteTool from './WebMcpQuoteTool';
 
 type StatusState = 'idle' | 'sending' | 'success' | 'error';
@@ -115,6 +116,16 @@ export default function ContactCapture ()
   const formName = fromConfigurator ? FORMS.Configurator : FORMS.ContactHomeQuick;
   const isSending = status.state === 'sending';
   const whatsapp = whatsappHref( language );
+  const ready = useFormReady(
+    { name: '#home-contact-name', email: '#home-contact-email', need: '#home-contact-challenge', business: '#home-contact-business' },
+    ( typed ) =>
+    {
+      if ( typed.name ) setName( typed.name );
+      if ( typed.email ) setEmail( typed.email );
+      if ( typed.need ) setChallenge( typed.need );
+      if ( typed.business ) setBusiness( typed.business );
+    },
+  );
 
   async function handleSubmit ( event: React.FormEvent<HTMLFormElement> )
   {
@@ -227,7 +238,7 @@ export default function ContactCapture ()
 
         {/* the hero CTA lands here: on phones the intro panel above is ~740 px tall and hid the form */}
         <div id="contact-form" className="surface-panel-premium scroll-mt-24 p-8 md:p-10">
-          <form className="space-y-5" onSubmit={handleSubmit}>
+          <form method="post" className="space-y-5" onSubmit={handleSubmit}>
             <div className="grid gap-5 md:grid-cols-2">
               <div>
                 <label htmlFor="home-contact-name" className="mb-2 block text-sm text-gray-300">
@@ -311,10 +322,11 @@ export default function ContactCapture ()
 
             <button
               type="submit"
-              disabled={isSending}
+              disabled={!ready || isSending}
+              data-wait={ready ? undefined : ''}
               className="group inline-flex w-full items-center justify-center gap-3 rounded-full border border-[#00e5ff]/40 bg-[#00e5ff]/10 px-7 py-4 text-sm font-bold uppercase tracking-[0.18em] text-[#00e5ff] transition duration-300 hover:scale-[1.02] hover:border-[#00e5ff] hover:bg-[#00e5ff]/15 hover:shadow-[0_0_35px_rgba(0,229,255,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSending ? ui.sending : fromConfigurator ? ui.submitPreview : ui.submit}
+              <SubmitLabel ready={ready} language={language}>{isSending ? ui.sending : fromConfigurator ? ui.submitPreview : ui.submit}</SubmitLabel>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
           </form>

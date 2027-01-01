@@ -1123,3 +1123,29 @@ a {
 html[data-consent='set'] #cookie-consent {
   display: none;
 }
+
+/* A submit button before React runs on the page (components/FormReady.tsx): it looks as usual for a second, then
+   its label gives way to "Betöltés…". Visibility, not opacity: a screen reader gets the one text that is seen. */
+button[data-wait]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.form-wait-loading {
+  visibility: hidden;
+  animation: form-wait-show 1ms linear 1s forwards;
+}
+.form-wait-label {
+  animation: form-wait-hide 1ms linear 1s forwards;
+}
+@keyframes form-wait-show {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes form-wait-hide {
+  from,
+  to {
+    visibility: hidden;
+  }
+}

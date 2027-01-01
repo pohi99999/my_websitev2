@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { FORM_STATUSES, FORMS, PAGE_NAMES, trackFormSubmit } from '../lib/analytics';
 import { useLanguage } from '../context/LanguageContext';
+import { SubmitLabel, useFormReady } from './FormReady';
 
 // The "Projekt Egyeztetés" form on /szolgaltatasok. It sends through the site's own /api/contact (SMTP: the
 // same recipient, rate limit and honeypot as the /kapcsolat form; Marveen 5871). Until 11-01 it posted to the
@@ -24,10 +25,16 @@ export function SmartContactForm() {
   });
   const [website, setWebsite] = useState(''); // honeypot, as on /kapcsolat
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const ready = useFormReady(
+    { name: '#name', email: '#email', project_description: '#project_description', budget: '#budget' },
+    (typed) => setFormData((prev) => ({ ...prev, ...typed })),
+  );
   const descriptionLeft = DESCRIPTION_MAX - formData.project_description.length;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    // from the latest state: an autofill changes several fields before the next render
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -83,7 +90,7 @@ export function SmartContactForm() {
           <p>Munkatársunk (vagy MI asszisztensünk) 1 munkanapon belül felveszi Önnel a kapcsolatot.</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} aria-label="Projekt egyeztetés" className="space-y-5">
+        <form method="post" onSubmit={handleSubmit} aria-label="Projekt egyeztetés" className="space-y-5">
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-1">Név</label>
             <input
@@ -170,10 +177,12 @@ export function SmartContactForm() {
 
           <button
             type="submit"
-            disabled={status === 'submitting'}
+            disabled={!ready || status === 'submitting'}
+            data-wait={ready ? undefined : ''}
             className="w-full py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl hover:shadow-purple-500/20"
           >
-            {status === 'submitting' ? 'Küldés folyamatban...' : 'Ajánlatkérés elküldése'}
+            {/* this form is Hungarian on every page */}
+            <SubmitLabel ready={ready} language="hu">{status === 'submitting' ? 'Küldés folyamatban...' : 'Ajánlatkérés elküldése'}</SubmitLabel>
           </button>
         </form>
       )}
