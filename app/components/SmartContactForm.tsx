@@ -25,7 +25,7 @@ export function SmartContactForm() {
   });
   const [website, setWebsite] = useState(''); // honeypot, as on /kapcsolat
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const ready = useFormReady(
+  const { ready, read } = useFormReady(
     { name: '#name', email: '#email', project_description: '#project_description', budget: '#budget' },
     (typed) => setFormData((prev) => ({ ...prev, ...typed })),
   );
@@ -39,6 +39,7 @@ export function SmartContactForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const typed = read();
     setStatus('submitting');
 
     try {
@@ -48,16 +49,16 @@ export function SmartContactForm() {
       // /api/contact takes name, email and message: the budget and the description go into the message
       const message = [
         'Projekt Egyeztetés (Szolgáltatások oldal)',
-        `Tervezett büdzsé: ${formData.budget || 'nincs megadva'}`,
+        `Tervezett büdzsé: ${typed.budget || 'nincs megadva'}`,
         '',
-        formData.project_description,
+        typed.project_description,
       ].join('\n');
       const response = await fetch(contactUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name: formData.name, email: formData.email, message, website }),
+        body: JSON.stringify({ name: typed.name, email: typed.email, message, website }),
       });
       const data = await response.json().catch(() => ({}));
 
