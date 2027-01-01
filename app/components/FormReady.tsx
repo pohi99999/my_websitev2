@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
+import React, { useEffectEvent, useLayoutEffect, useSyncExternalStore } from 'react';
 
 const LOADING: Record<string, string> = {
   hu: 'Betöltés…',
@@ -25,15 +25,16 @@ function readFields(selectors: Typed): Typed {
 // browser's own submit: the message is lost and a GET puts the name and the e-mail address into the page address.
 // So every form keeps its submit button disabled until it is ready, and has method="post" as a second lock.
 //
-// When React takes over, it empties the fields it controls. `selectors` (key -> field) says what to read before that,
-// and `restore` gets back what the visitor typed or chose while the page was loading.
+// React does not know what the visitor typed or chose while the page was loading, and empties the fields it controls
+// at the next render. `selectors` (key -> field) says what to read, `restore` puts it into the form's state. This has
+// to be a layout effect: it reads the page and sets the state in one step, so no keystroke falls in between.
 export function useFormReady(selectors: Typed, restore: (typed: Typed) => void): boolean {
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
-  const [typed] = useState<Typed>(() => (ready || typeof document === 'undefined' ? {} : readFields(selectors)));
-  const onReady = useEffectEvent(() => {
+  const takeOver = useEffectEvent(() => {
+    const typed = readFields(selectors);
     if (Object.keys(typed).length > 0) restore(typed);
   });
-  useEffect(() => onReady(), []);
+  useLayoutEffect(() => takeOver(), []);
   return ready;
 }
 

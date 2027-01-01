@@ -65,6 +65,8 @@ for (const { path, form: formSelector, typed, api, languages } of FORMS) {
       const submit = form.locator('button[type="submit"]');
       await expect(submit).toBeVisible();
       for (const [name, value] of Object.entries(typed)) await form.locator(`[name="${name}"]`).fill(value);
+      const need = form.locator('select[name="need"]');
+      const chosen = (await need.count()) ? (await need.selectOption({ index: 1 }))[0] : null;
       if (!api) {
         await form.locator('#industry').selectOption({ index: 1 });
         await form.locator('input[name="size"]').first().check();
@@ -96,6 +98,7 @@ for (const { path, form: formSelector, typed, api, languages } of FORMS) {
 
       // what the visitor typed while waiting is still there, and it is what goes out, once
       for (const [name, value] of Object.entries(typed)) await expect(form.locator(`[name="${name}"]`)).toHaveValue(value);
+      if (chosen) await expect(need).toHaveValue(chosen);
       await submit.click();
       if (api) {
         await expect.poll(() => sent.filter((s) => s.path === api).length).toBe(1);
