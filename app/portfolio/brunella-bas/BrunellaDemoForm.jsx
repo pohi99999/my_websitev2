@@ -40,7 +40,7 @@ export default function BrunellaDemoForm({ t, privacyHref }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 text-left md:grid-cols-2">
+    <form method="post" onSubmit={onSubmit} className="grid gap-4 text-left md:grid-cols-2">
       <label className="block">
         <span className="mb-1 block text-sm text-gray-300">{t.name}</span>
         <input name="name" required maxLength={120} autoComplete="name" className={inputClass} />

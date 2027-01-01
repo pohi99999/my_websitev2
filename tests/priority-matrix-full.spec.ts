@@ -151,23 +151,17 @@ test.describe('P1 — Mobile Sticky CTA', () => {
 // P2 — LAZY LOADING + MOBILE VIDEO FALLBACK
 // ─────────────────────────────────────────────────────────────
 
-test.describe('P2 — Mobile: no video, static gradient', () => {
-  test('Hero video is hidden on mobile viewports', async ({ page }) => {
+test.describe('P2 — Mobile: background video', () => {
+  // Phones have the background video on purpose since 02b1f4b (2026-04-05).
+  test('Background video plays on mobile viewports', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await goHome(page);
 
-    // Mobile now uses a true no-download fallback, so either there is no video element
-    // at all, or the element is not displayed.
-    const videoState = await page.evaluate(() => {
-      const video = document.querySelector('video');
-      if (!video) return 'not-found';
-      return window.getComputedStyle(video).display;
-    });
-
-    console.log('Video state at 390px:', videoState);
-    expect(['not-found', 'none']).toContain(videoState);
-    await screenshot(page, 'p2-mobile-hero-no-video');
-    console.log('✅ No active video rendering on mobile');
+    await expect(page.locator('video[src$="/home.mp4"]').first()).toBeAttached();
+    await expect
+      .poll(() => page.evaluate(() => [...document.querySelectorAll('video')].some((v) => !v.paused && v.currentTime > 0 && getComputedStyle(v).opacity === '1')))
+      .toBe(true);
+    await screenshot(page, 'p2-mobile-hero-video');
   });
 
   test('Mobile hero gradient background is visible', async ({ page }) => {
@@ -234,40 +228,20 @@ test.describe('P2 — Three.js/GSAP lazy loading', () => {
 // ─────────────────────────────────────────────────────────────
 
 test.describe('P3 — Mega Menu Navigation', () => {
-  const SERVICES_TEXT = /Szolgáltatások|Services|Dienstleistungen/i;
+  // By id, not by label: the label follows the offer (it was "Szolgáltatások", since f6a9f7a it is "AI rendszerek").
+  const SERVICES_TRIGGER = '#mega-trigger-services';
+  const SERVICES_PANEL = '#mega-panel-services';
   const PRODUCTS_TEXT = /Termékek|Products|Produkte/i;
 
-  test('Desktop: Szolgáltatások hover opens mega menu', async ({ page }) => {
+  test('Desktop: services hover opens mega menu', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await goHome(page);
 
-    // Find the desktop nav button for Szolgáltatások
-    const servicesBtn = page.locator('header nav button, header nav [role="button"]')
-      .filter({ hasText: SERVICES_TEXT })
-      .first();
-
-    await expect(servicesBtn).toBeVisible({ timeout: 8000 });
-
-    // Hover to open
-    await servicesBtn.hover();
-    await page.waitForTimeout(300);
-
-    // Mega menu panel should appear
-    const megaMenu = page.locator('[role="menu"], [role="dialog"], [aria-label*="mega"], [class*="mega-menu"], [class*="megaMenu"]')
-      .first();
-
-    const panelByContent = page.locator('div').filter({
-      hasText: /Könyvelési|Automatizálás|Lead Gen|AI Ügynök/i,
-    }).first();
-
-    const menuVisible =
-      (await megaMenu.isVisible().catch(() => false)) ||
-      (await panelByContent.isVisible().catch(() => false));
-
-    console.log('Mega menu visible after hover:', menuVisible);
+    await expect(page.locator(SERVICES_PANEL)).toHaveCount(0);
+    await page.locator(SERVICES_TRIGGER).hover();
+    await expect(page.locator(SERVICES_PANEL)).toBeVisible();
+    await expect(page.locator(SERVICES_PANEL).getByRole('menuitem')).toHaveCount(4);
     await screenshot(page, 'p3-mega-menu-services-open');
-    expect(menuVisible).toBe(true);
-    console.log('✅ Mega menu opens on hover');
   });
 
   test('Desktop: Termékek hover shows product items', async ({ page }) => {
@@ -297,7 +271,7 @@ test.describe('P3 — Mega Menu Navigation', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await goHome(page);
 
-    const servicesBtn = page.locator('header nav button').filter({ hasText: SERVICES_TEXT }).first();
+    const servicesBtn = page.locator(SERVICES_TRIGGER);
     await expect(servicesBtn).toBeVisible();
     await servicesBtn.hover();
     await page.waitForTimeout(400); // wait for menu to open
@@ -319,22 +293,21 @@ test.describe('P3 — Mega Menu Navigation', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await goHome(page);
 
-    const servicesBtn = page.locator('header nav button').filter({ hasText: SERVICES_TEXT }).first();
+    const servicesBtn = page.locator(SERVICES_TRIGGER);
     await servicesBtn.hover();
-    await page.waitForTimeout(300);
 
-    const firstItem = page.locator('a[href*="szolgaltatas"], a[href*="service"]').first();
-    const href = await firstItem.getAttribute('href').catch(() => null);
-    console.log('First mega menu item href:', href);
-    expect(href).toBeTruthy();
-    console.log('✅ Mega menu link is clickable');
+    const firstItem = page.locator(SERVICES_PANEL).getByRole('menuitem').first();
+    const href = await firstItem.getAttribute('href');
+    expect(href).toBe('/szolgaltatasok');
+    await firstItem.click();
+    await expect(page).toHaveURL(/\/szolgaltatasok$/);
   });
 
   test('Mega menu button has aria-haspopup and aria-expanded', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await goHome(page);
 
-    const servicesBtn = page.locator('header nav button').filter({ hasText: SERVICES_TEXT }).first();
+    const servicesBtn = page.locator(SERVICES_TRIGGER);
     await expect(servicesBtn).toBeVisible();
 
     const hasPopup = await servicesBtn.getAttribute('aria-haspopup');

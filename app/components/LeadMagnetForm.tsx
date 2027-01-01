@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { FORM_STATUSES, FORMS, PAGE_NAMES, trackFormSubmit } from '../lib/analytics';
+import { SubmitLabel, useFormReady } from './FormReady';
 
 // What the visitor is told after submitting. It must match what actually happens:
 // the lead is saved and we reply by hand; no automatic audit or PDF is sent.
@@ -113,9 +114,15 @@ export default function LeadMagnetForm() {
     email: ''
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const ready = useFormReady(
+    { industry: '#industry', size: 'input[name="size"]:checked' },
+    (typed) => setFormData((prev) => ({ ...prev, ...typed })),
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    // from the latest state: an autofill changes several fields before the next render
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const nextStep = () => {
@@ -177,7 +184,7 @@ export default function LeadMagnetForm() {
         </div>
       </div>
 
-      <form onSubmit={step === 3 ? handleSubmit : (e) => { e.preventDefault(); nextStep(); }}>
+      <form method="post" onSubmit={step === 3 ? handleSubmit : (e) => { e.preventDefault(); nextStep(); }}>
         {step === 1 && (
           <div className="space-y-6">
             <div>
@@ -215,8 +222,11 @@ export default function LeadMagnetForm() {
               </div>
             </fieldset>
             
+            {/* only this first step is ever in the server HTML */}
             <div className="flex justify-end pt-4">
-              <button type="submit" className={btnClass}>{t.next}</button>
+              <button type="submit" disabled={!ready} data-wait={ready ? undefined : ''} className={btnClass}>
+                <SubmitLabel ready={ready} language={language}>{t.next}</SubmitLabel>
+              </button>
             </div>
           </div>
         )}
