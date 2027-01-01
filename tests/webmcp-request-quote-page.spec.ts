@@ -108,8 +108,11 @@ test.describe('WebMCP request_quote tool (page)', () => {
     await expect.poll(() => bodies.length).toBe(2);
     expect(bodies[1]).toEqual(formBody);
     await expect(dialog).toHaveCount(0);
+    // The dialog closes on the click, the tool answers only after the server did: wait for the answer.
+    await expect.poll(() => page.evaluate(() => (window as any).__webmcpResult)).not.toBeNull();
     const result = await page.evaluate(() => (window as any).__webmcpResult);
     expect(result.isError).toBeUndefined();
+    expect(result.content[0].text).toContain('The quote request was sent.');
   });
 
   test('(c) invalid tool input is rejected without showing the dialog or sending anything', async ({ page }) => {
