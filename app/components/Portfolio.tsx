@@ -5,12 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Award, TrendingUp, X, Bot, FileSearch, PenTool, ExternalLink, Globe } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useRichMediaEnabled } from '../hooks/useRichMediaEnabled';
 import { CTA_LOCATIONS, PAGE_NAMES, trackCtaClick } from '../lib/analytics';
 
 const Portfolio = () =>
 {
   const [selectedImage, setSelectedImage] = useState<string | null>( null );
   const { language } = useLanguage();
+  const richMediaEnabled = useRichMediaEnabled();
   const withLang = ( href: string ) => ( language === 'hu' ? href : href === '/' ? `/${ language }` : `/${ language }${ href }` );
 
   const ui =
@@ -177,7 +179,8 @@ const Portfolio = () =>
   return (
     <section id="portfolio" className="py-24 bg-black relative overflow-hidden">
       {/* Background video. Phones get its first frame as a still (34 KB, preloaded by the page): the 4.7 MB video was the phone's
-          LCP element (6.8 s, Lumen 5800). The media query on the source keeps phones from downloading it. */ }
+          LCP element (6.8 s, Lumen 5800). The media query on the source keeps phones from downloading it.
+          With reduced motion or Save-Data there is no source, so the still stays and nothing is downloaded. */ }
       <video
         className="absolute inset-0 w-full h-full object-cover"
         autoPlay
@@ -188,7 +191,7 @@ const Portfolio = () =>
         poster="/images/portfolio-poster.webp"
         aria-hidden="true"
       >
-        <source src="/portfolio.mp4" type="video/mp4" media="(min-width: 768px)" />
+        { richMediaEnabled && <source src="/portfolio.mp4" type="video/mp4" media="(min-width: 768px)" /> }
       </video>
 
       {/* Dark overlay */ }

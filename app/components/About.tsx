@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useRichMediaEnabled } from '../hooks/useRichMediaEnabled';
 
 interface AboutCopy
 {
@@ -128,6 +129,7 @@ export default function About ()
     const { language } = useLanguage();
     const copy = copyMap[language] || copyMap.hu;
     const [open, setOpen] = useState<number | null>( 0 );
+    const richMediaEnabled = useRichMediaEnabled();
 
     const toggle = ( index: number ) => setOpen( ( current ) => ( current === index ? null : index ) );
 
@@ -187,9 +189,10 @@ export default function About ()
                                 loop
                                 playsInline
                                 preload="metadata"
-                                poster="/1.jpg"
+                                poster="/images/about-poster.webp"
                             >
-                                <source src="/contact.mp4" type="video/mp4" />
+                                {/* without a source the poster stays, and nothing is downloaded */}
+                                {richMediaEnabled && <source src="/contact.mp4" type="video/mp4" />}
                             </video>
                             <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/30 to-transparent" />
                             <div className="absolute bottom-0 left-0 right-0 p-6">
