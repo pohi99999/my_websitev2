@@ -7,7 +7,7 @@ const DESKTOP = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 664 };
 
 const VIDEOS = [
-  { path: '/rolunk', video: '#about video', file: '/contact.mp4', poster: '/1.jpg', viewports: [PHONE, DESKTOP] },
+  { path: '/rolunk', video: '#about video', file: '/contact.mp4', poster: '/images/about-poster.webp', viewports: [PHONE, DESKTOP] },
   // a phone gets the still image in any case (portfolio-lcp-headings.spec.ts)
   { path: '/portfolio', video: '#portfolio > video', file: '/portfolio.mp4', poster: '/images/portfolio-poster.webp', viewports: [DESKTOP] },
 ];

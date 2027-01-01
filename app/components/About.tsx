@@ -189,7 +189,7 @@ export default function About ()
                                 loop
                                 playsInline
                                 preload="metadata"
-                                poster="/1.jpg"
+                                poster="/images/about-poster.webp"
                             >
                                 {/* without a source the poster stays, and nothing is downloaded */}
                                 {richMediaEnabled && <source src="/contact.mp4" type="video/mp4" />}
