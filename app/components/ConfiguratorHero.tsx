@@ -23,6 +23,7 @@ import {
   type ConfiguratorPrefill,
   type ConfiguratorResult,
 } from '../lib/configuratorUi';
+import { SubmitLabel, useFormReady } from './FormReady';
 
 const UI: Record<ConfiguratorLang, {
   label: string; placeholder: string; submit: string; samplesLabel: string; samples: [ string, string ][];
@@ -149,6 +150,7 @@ export default function ConfiguratorHero ()
   const reduceMotion = usePrefersReducedMotion();
   const [ text, setText ] = useState( '' );
   const [ busy, setBusy ] = useState( false );
+  const ready = useFormReady( { text: '#configurator-text' }, ( typed ) => setText( typed.text ) );
   const [ result, setResult ] = useState<ConfiguratorResult | null>( null );
   const [ step, setStep ] = useState( 0 );
   const runRef = useRef( 0 );
@@ -216,6 +218,7 @@ export default function ConfiguratorHero ()
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
           <form
+            method="post"
             className="grid gap-3"
             onSubmit={( e ) => { e.preventDefault(); build( text, 'typed' ); }}
           >
@@ -236,11 +239,12 @@ export default function ConfiguratorHero ()
               />
               <button
                 type="submit"
-                disabled={busy}
+                disabled={!ready || busy}
+                data-wait={ready ? undefined : ''}
                 aria-busy={busy}
                 className="inline-flex min-h-12 items-center justify-center gap-2 bg-[#00e5ff] px-6 text-sm font-bold uppercase tracking-[0.12em] text-black transition hover:shadow-[0_0_24px_rgba(0,229,255,0.4)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                {ui.submit}
+                <SubmitLabel ready={ready} language={language}>{ui.submit}</SubmitLabel>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
