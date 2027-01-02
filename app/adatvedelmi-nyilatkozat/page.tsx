@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // the go-live date of this version, with the ÁSZF (Peter GO 12491)
-const LAST_UPDATED = '2026. november 1.';
+const LAST_UPDATED = '2027. január 2.';
 
 const CONTACT_EMAIL = 'info@pohankaestarsa.com';
 const CONTACT_PHONE = '+36 30 429 1227';
