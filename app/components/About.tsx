@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRichMediaEnabled } from '../hooks/useRichMediaEnabled';
@@ -130,6 +130,19 @@ export default function About ()
     const copy = copyMap[language] || copyMap.hu;
     const [open, setOpen] = useState<number | null>( 0 );
     const richMediaEnabled = useRichMediaEnabled();
+    const videoFrame = useRef<HTMLDivElement>( null );
+    const [videoNear, setVideoNear] = useState( false );
+
+    // On a phone the video stands below the first screen. Its 9 MB are downloaded only when the visitor gets near it.
+    useEffect( () => {
+        const observer = new IntersectionObserver( ( entries ) => {
+            if ( !entries.some( ( entry ) => entry.isIntersecting ) ) return;
+            setVideoNear( true );
+            observer.disconnect();
+        }, { rootMargin: '100px 0px' } );
+        observer.observe( videoFrame.current! );
+        return () => observer.disconnect();
+    }, [] );
 
     const toggle = ( index: number ) => setOpen( ( current ) => ( current === index ? null : index ) );
 
@@ -181,7 +194,7 @@ export default function About ()
                     </div>
 
                     <div className="surface-panel-premium p-6 md:p-8 rounded-2xl border border-white/10 shadow-xl shadow-black/20">
-                        <div className="relative overflow-hidden rounded-xl aspect-[4/5] border border-white/10">
+                        <div ref={videoFrame} className="relative overflow-hidden rounded-xl aspect-[4/5] border border-white/10">
                             <video
                                 className="w-full h-full object-cover"
                                 autoPlay
@@ -192,7 +205,7 @@ export default function About ()
                                 poster="/images/about-poster.webp"
                             >
                                 {/* without a source the poster stays, and nothing is downloaded */}
-                                {richMediaEnabled && <source src="/contact.mp4" type="video/mp4" />}
+                                {richMediaEnabled && videoNear && <source src="/contact.mp4" type="video/mp4" />}
                             </video>
                             <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/30 to-transparent" />
                             <div className="absolute bottom-0 left-0 right-0 p-6">
