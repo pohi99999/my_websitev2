@@ -140,8 +140,9 @@ const COOKIES = [
   {
     name: 'site-language',
     provider: 'Pohánka és Társa (saját)',
-    purpose: 'A választott nyelv megjegyzése (localStorage).',
-    retention: 'A böngésző tárhelyéből való törlésig',
+    // both exist: LanguageContext.jsx writes the localStorage key, middleware.ts sets the session cookie
+    purpose: 'A választott nyelv megjegyzése (localStorage és munkamenet-süti).',
+    retention: 'localStorage: a böngésző tárhelyéből való törlésig; süti: a böngésző bezárásáig',
     category: 'Szükséges',
   },
   {
