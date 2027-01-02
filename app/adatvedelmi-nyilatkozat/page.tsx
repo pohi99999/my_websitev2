@@ -288,8 +288,9 @@ export default function AdatvedelmiPage() {
         <section className="mt-10 text-gray-300 leading-relaxed">
           <h2 className="text-xl font-bold text-white">4. Sütik és böngészőoldali tárolás</h2>
           <p className="mt-3">
-            A weboldal a működéshez szükséges adatokat a böngésző helyi tárolójában (localStorage) tartja; ezekhez nem
-            kell hozzájárulás. Statisztikai sütit (Google Analytics) csak akkor helyezünk el, ha Ön a süti-sávon az
+            A weboldal a működéshez szükséges adatokat a böngésző helyi tárolójában (localStorage), a választott nyelvet
+            pedig egy munkamenet-sütiben is tartja; ezekhez nem kell hozzájárulás. Statisztikai sütit (Google
+            Analytics) csak akkor helyezünk el, ha Ön a süti-sávon az
             „Elfogadom" lehetőséget választja. A „Csak a szükségesek" választásával a Google Analytics egyáltalán nem
             töltődik be. Döntését bármikor módosíthatja az alábbi gombbal vagy a böngésző tárhelyének törlésével.
           </p>
