@@ -134,14 +134,27 @@ export default function About ()
     const [videoNear, setVideoNear] = useState( false );
 
     // On a phone the video stands below the first screen. Its 9 MB are downloaded only when the visitor gets near it.
+    // Coming from another page this one stands for a moment (measured: up to 0.4 s) where that one was scrolled to, and
+    // the video can be near then without the visitor going there. So for the first second it has to stay near.
     useEffect( () => {
+        const arrived = performance.now();
+        let start: ReturnType<typeof setTimeout> | undefined;
         const observer = new IntersectionObserver( ( entries ) => {
-            if ( !entries.some( ( entry ) => entry.isIntersecting ) ) return;
-            setVideoNear( true );
-            observer.disconnect();
+            clearTimeout( start );
+            const { isIntersecting, boundingClientRect } = entries[entries.length - 1];
+            if ( !isIntersecting ) return;
+            const onFirstScreen = boundingClientRect.top + window.scrollY < window.innerHeight + 100;
+            const wait = onFirstScreen ? 0 : arrived + 1000 - performance.now();
+            start = setTimeout( () => {
+                setVideoNear( true );
+                observer.disconnect();
+            }, wait );
         }, { rootMargin: '100px 0px' } );
         observer.observe( videoFrame.current! );
-        return () => observer.disconnect();
+        return () => {
+            clearTimeout( start );
+            observer.disconnect();
+        };
     }, [] );
 
     const toggle = ( index: number ) => setOpen( ( current ) => ( current === index ? null : index ) );

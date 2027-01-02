@@ -22,4 +22,27 @@ for (const viewport of [{ width: 360, height: 588 }, { width: 390, height: 664 }
       expect(requests.length).toBeGreaterThan(0);
     });
   }
+
+  // The new page first stands where the old one was scrolled to, so the video was near for a moment and was requested.
+  for (const [from, share] of [['/', 0.1], ['/', 1], ['/blog', 1]] as const) {
+    test(`menu to /rolunk from ${from} scrolled to ${share * 100}% at ${viewport.width}x${viewport.height}: the video is requested only near it`, async ({ page }) => {
+      const requests: string[] = [];
+      page.on('request', (request) => {
+        if (request.url().includes('/contact.mp4')) requests.push(request.url());
+      });
+      await page.setViewportSize(viewport);
+      await page.goto(from, { waitUntil: 'load' });
+      await page.waitForTimeout(1000);
+      await page.evaluate((part) => window.scrollTo({ top: (document.body.scrollHeight - window.innerHeight) * part, behavior: 'instant' }), share);
+      await page.waitForTimeout(500);
+      await page.locator('header button[aria-label]').filter({ visible: true }).first().click();
+      await page.locator('a[href="/rolunk"]').filter({ visible: true }).first().click();
+      await page.waitForURL('**/rolunk');
+      await page.waitForTimeout(2500);
+      expect(requests).toEqual([]);
+
+      await page.locator('#about video').scrollIntoViewIfNeeded();
+      await expect.poll(() => requests.length).toBeGreaterThan(0);
+    });
+  }
 }
