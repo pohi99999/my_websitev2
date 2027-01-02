@@ -42,10 +42,13 @@ async function captureContactRequests(page: Page) {
   return bodies;
 }
 
+// The form is in the server's HTML, with its button disabled until the scripts have run (FormReady.tsx).
+const scriptsHaveRun = (page: Page) => expect(page.locator('#contact-form form button[type=submit]')).toBeEnabled();
+
 test.describe('WebMCP request_quote tool (page)', () => {
   test('(a) without document.modelContext nothing is registered and the form renders unchanged', async ({ page, browser }) => {
     await page.goto('/');
-    await expect(page.locator('#contact-form form')).toBeVisible();
+    await scriptsHaveRun(page);
     expect(await page.evaluate(() => 'modelContext' in document)).toBe(false);
     await expect(page.locator('[data-webmcp-confirm]')).toHaveCount(0);
     const htmlWithout = await page.locator('#contact').innerHTML();
@@ -55,7 +58,7 @@ test.describe('WebMCP request_quote tool (page)', () => {
     const mocked = await context.newPage();
     await installModelContextMock(mocked);
     await mocked.goto('/');
-    await expect(mocked.locator('#contact-form form')).toBeVisible();
+    await scriptsHaveRun(mocked);
     await expect.poll(() => mocked.evaluate(() => (window as any).__webmcpTools.length)).toBe(1);
     expect(await mocked.locator('#contact').innerHTML()).toBe(htmlWithout);
     await context.close();
