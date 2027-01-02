@@ -120,6 +120,7 @@ export default function CookieConsent() {
   const choice =
     'min-h-[44px] rounded-lg border border-[#00e5ff]/60 bg-[#00e5ff]/10 px-3 text-sm font-semibold text-white transition hover:bg-[#00e5ff]/20 sm:px-4';
 
+  // `value` is what the head script stores when the click comes before React (lib/consentFlag.ts).
   return (
     <div
       ref={banner}
@@ -137,10 +138,10 @@ export default function CookieConsent() {
           </a>
         </p>
         <div className="grid flex-shrink-0 grid-cols-2 gap-2">
-          <button type="button" onClick={() => choose('necessary')} className={choice}>
+          <button type="button" value="necessary" onClick={() => choose('necessary')} className={choice}>
             {copy.necessary}
           </button>
-          <button type="button" onClick={() => choose('all')} className={choice}>
+          <button type="button" value="all" onClick={() => choose('all')} className={choice}>
             {copy.accept}
           </button>
         </div>

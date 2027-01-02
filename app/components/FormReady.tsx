@@ -16,7 +16,7 @@ function readFields(selectors: Typed): Typed {
   const typed: Typed = {};
   for (const [key, selector] of Object.entries(selectors)) {
     const field = document.querySelector<HTMLInputElement>(selector);
-    if (field?.value) typed[key] = field.value;
+    if (field) typed[key] = field.value;
   }
   return typed;
 }
@@ -28,14 +28,55 @@ function readFields(selectors: Typed): Typed {
 // React does not know what the visitor typed or chose while the page was loading, and empties the fields it controls
 // at the next render. `selectors` (key -> field) says what to read, `restore` puts it into the form's state. This has
 // to be a layout effect: it reads the page and sets the state in one step, so no keystroke falls in between.
-export function useFormReady(selectors: Typed, restore: (typed: Typed) => void): boolean {
+//
+// After that React can still be deaf for a short while: it ignores every event from the start of a commit until the
+// page is changed, and in a view transition it waits for the browser in between (measured on a slow processor).
+// - A missed input: the field shows a text the state does not know, and the next render empties it. So the browser's
+//   own events are followed too, and a form sends what `read` gives: the fields as the visitor sees them.
+// - A missed submit: the browser sends the form itself, the page loads again and the message is lost. So a submit
+//   nobody has handled is stopped here and asked for again until React hears it.
+export function useFormReady(selectors: Typed, restore: (typed: Typed) => void): { ready: boolean; read: () => Typed } {
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
-  const takeOver = useEffectEvent(() => {
+  const read = () => {
     const typed = readFields(selectors);
-    if (Object.keys(typed).length > 0) restore(typed);
+    restore(typed);
+    return typed;
+  };
+  const takeOver = useEffectEvent(() => {
+    read();
   });
-  useLayoutEffect(() => takeOver(), []);
-  return ready;
+  const follow = useEffectEvent((event: Event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement)) return;
+    for (const [key, selector] of Object.entries(selectors)) {
+      if (field.matches(selector)) restore({ [key]: (field as HTMLInputElement).value });
+    }
+  });
+  const isOurs = useEffectEvent((form: HTMLFormElement) => Object.values(selectors).some((selector) => form.querySelector(selector)));
+  useLayoutEffect(() => {
+    takeOver();
+    let again: ReturnType<typeof setTimeout> | undefined;
+    const onInput = (event: Event) => follow(event);
+    // on window, so it runs after React's own listener, which calls preventDefault
+    const onSubmit = (event: Event) => {
+      const form = event.target as HTMLFormElement;
+      if (!isOurs(form)) return;
+      clearTimeout(again); // one click is one message, however many submits it took
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      again = setTimeout(() => form.requestSubmit(), 50);
+    };
+    window.addEventListener('input', onInput);
+    window.addEventListener('change', onInput);
+    window.addEventListener('submit', onSubmit);
+    return () => {
+      clearTimeout(again);
+      window.removeEventListener('input', onInput);
+      window.removeEventListener('change', onInput);
+      window.removeEventListener('submit', onSubmit);
+    };
+  }, []);
+  return { ready, read };
 }
 
 // The text of a submit button. If the page is still loading after a second, it says so in place of the label

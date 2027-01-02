@@ -116,31 +116,32 @@ export default function ContactCapture ()
   const formName = fromConfigurator ? FORMS.Configurator : FORMS.ContactHomeQuick;
   const isSending = status.state === 'sending';
   const whatsapp = whatsappHref( language );
-  const ready = useFormReady(
+  const { ready, read } = useFormReady(
     { name: '#home-contact-name', email: '#home-contact-email', need: '#home-contact-challenge', business: '#home-contact-business' },
     ( typed ) =>
     {
-      if ( typed.name ) setName( typed.name );
-      if ( typed.email ) setEmail( typed.email );
-      if ( typed.need ) setChallenge( typed.need );
-      if ( typed.business ) setBusiness( typed.business );
+      if ( typed.name !== undefined ) setName( typed.name );
+      if ( typed.email !== undefined ) setEmail( typed.email );
+      if ( typed.need !== undefined ) setChallenge( typed.need );
+      if ( typed.business !== undefined ) setBusiness( typed.business );
     },
   );
 
   async function handleSubmit ( event: React.FormEvent<HTMLFormElement> )
   {
     event.preventDefault();
+    const typed = read();
     setStatus( { state: 'sending', message: ui.sending } );
 
-    const challengeLabel = ui.options[challenge as keyof typeof ui.options] ?? ui.options.other;
-    const message = buildQuoteMessage( language, challengeLabel, business, email );
+    const challengeLabel = ui.options[typed.need as keyof typeof ui.options] ?? ui.options.other;
+    const message = buildQuoteMessage( language, challengeLabel, typed.business, typed.email );
 
     try
     {
       const response = await fetch( '/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify( { name, email, message, website: '' } ),
+        body: JSON.stringify( { name: typed.name, email: typed.email, message, website: '' } ),
       } );
 
       const data = await response.json().catch( () => ( {} ) );
@@ -161,8 +162,8 @@ export default function ContactCapture ()
         window.localStorage.setItem(
           'home-quick-contact-last',
           JSON.stringify( {
-            name,
-            email,
+            name: typed.name,
+            email: typed.email,
             challenge: challengeLabel,
             submittedAt: new Date().toISOString(),
           } )

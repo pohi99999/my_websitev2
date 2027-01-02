@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useRichMediaEnabled } from '../hooks/useRichMediaEnabled';
 
 interface AboutCopy
 {
@@ -128,6 +129,33 @@ export default function About ()
     const { language } = useLanguage();
     const copy = copyMap[language] || copyMap.hu;
     const [open, setOpen] = useState<number | null>( 0 );
+    const richMediaEnabled = useRichMediaEnabled();
+    const videoFrame = useRef<HTMLDivElement>( null );
+    const [videoNear, setVideoNear] = useState( false );
+
+    // On a phone the video stands below the first screen. Its 9 MB are downloaded only when the visitor gets near it.
+    // Coming from another page this one stands for a moment (measured: up to 0.4 s) where that one was scrolled to, and
+    // the video can be near then without the visitor going there. So for the first second it has to stay near.
+    useEffect( () => {
+        const arrived = performance.now();
+        let start: ReturnType<typeof setTimeout> | undefined;
+        const observer = new IntersectionObserver( ( entries ) => {
+            clearTimeout( start );
+            const { isIntersecting, boundingClientRect } = entries[entries.length - 1];
+            if ( !isIntersecting ) return;
+            const onFirstScreen = boundingClientRect.top + window.scrollY < window.innerHeight + 100;
+            const wait = onFirstScreen ? 0 : arrived + 1000 - performance.now();
+            start = setTimeout( () => {
+                setVideoNear( true );
+                observer.disconnect();
+            }, wait );
+        }, { rootMargin: '100px 0px' } );
+        observer.observe( videoFrame.current! );
+        return () => {
+            clearTimeout( start );
+            observer.disconnect();
+        };
+    }, [] );
 
     const toggle = ( index: number ) => setOpen( ( current ) => ( current === index ? null : index ) );
 
@@ -179,7 +207,7 @@ export default function About ()
                     </div>
 
                     <div className="surface-panel-premium p-6 md:p-8 rounded-2xl border border-white/10 shadow-xl shadow-black/20">
-                        <div className="relative overflow-hidden rounded-xl aspect-[4/5] border border-white/10">
+                        <div ref={videoFrame} className="relative overflow-hidden rounded-xl aspect-[4/5] border border-white/10">
                             <video
                                 className="w-full h-full object-cover"
                                 autoPlay
@@ -187,9 +215,10 @@ export default function About ()
                                 loop
                                 playsInline
                                 preload="metadata"
-                                poster="/1.jpg"
+                                poster="/images/about-poster.webp"
                             >
-                                <source src="/contact.mp4" type="video/mp4" />
+                                {/* without a source the poster stays, and nothing is downloaded */}
+                                {richMediaEnabled && videoNear && <source src="/contact.mp4" type="video/mp4" />}
                             </video>
                             <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-[#050816]/30 to-transparent" />
                             <div className="absolute bottom-0 left-0 right-0 p-6">

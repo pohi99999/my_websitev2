@@ -5,4 +5,17 @@
 // a constant from there gets a client reference, not the string.
 export const CONSENT_STORAGE_KEY = 'pt-cookie-consent';
 
-export const CONSENT_FLAG_SCRIPT = `try{var c=localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});if(c==='all'||c==='necessary')document.documentElement.setAttribute('data-consent','set')}catch(e){}`;
+// The head script also keeps a choice made before the page's own scripts run: on a slow phone the banner stands there
+// for seconds by then, and the click was lost. Only the visitor's own click on one of the two buttons counts, and what
+// is stored is that button's own value. It starts no counter: GoogleAnalytics.tsx reads the stored choice when it runs.
+export const CONSENT_FLAG_SCRIPT = `(function(){
+var key=${JSON.stringify(CONSENT_STORAGE_KEY)},root=document.documentElement;
+function valid(c){return c==='all'||c==='necessary'}
+try{if(valid(localStorage.getItem(key)))root.setAttribute('data-consent','set')}catch(e){}
+document.addEventListener('click',function(e){
+var b=e.isTrusted&&e.target.closest&&e.target.closest('#cookie-consent button');
+if(!b||!valid(b.value))return;
+try{localStorage.setItem(key,b.value)}catch(e){}
+root.setAttribute('data-consent','set');
+},true);
+})()`;
