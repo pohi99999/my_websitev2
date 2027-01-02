@@ -257,6 +257,11 @@ test('the banner\'s scroll padding goes away with the banner', async ({ page }) 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await expect(page.locator('#cookie-consent')).toBeVisible();
+  // The banner is in the server's HTML, its padding comes with the scripts; the form's button is live once they have
+  // run. This test is about the padding going away. Until the scripts run the padding really is too small for the
+  // banner, and who tabs that early gets a covered element: a known fault of the page, not of this test, and the
+  // focus tests above can still meet it.
+  await expect(page.locator('#contact-form form button[type=submit]')).toBeEnabled();
   const open = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
   await page.locator('#cookie-consent').getByRole('button').first().click();
   await expect(page.locator('#cookie-consent')).toHaveCount(0);

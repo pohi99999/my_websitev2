@@ -150,7 +150,7 @@ export default function ConfiguratorHero ()
   const reduceMotion = usePrefersReducedMotion();
   const [ text, setText ] = useState( '' );
   const [ busy, setBusy ] = useState( false );
-  const ready = useFormReady( { text: '#configurator-text' }, ( typed ) => setText( typed.text ) );
+  const { ready, read } = useFormReady( { text: '#configurator-text' }, ( typed ) => setText( typed.text ) );
   const [ result, setResult ] = useState<ConfiguratorResult | null>( null );
   const [ step, setStep ] = useState( 0 );
   const runRef = useRef( 0 );
@@ -220,7 +220,7 @@ export default function ConfiguratorHero ()
           <form
             method="post"
             className="grid gap-3"
-            onSubmit={( e ) => { e.preventDefault(); build( text, 'typed' ); }}
+            onSubmit={( e ) => { e.preventDefault(); build( read().text, 'typed' ); }}
           >
             <label htmlFor="configurator-text" className="text-sm font-medium uppercase tracking-[0.08em] text-gray-300">
               {ui.label}
@@ -233,7 +233,7 @@ export default function ConfiguratorHero ()
                 maxLength={MAX_TEXT}
                 value={text}
                 onChange={( e ) => setText( e.target.value )}
-                onKeyDown={( e ) => { if ( e.key === 'Enter' && !e.shiftKey ) { e.preventDefault(); build( text, 'typed' ); } }}
+                onKeyDown={( e ) => { if ( e.key === 'Enter' && !e.shiftKey ) { e.preventDefault(); build( read().text, 'typed' ); } }}
                 placeholder={ui.placeholder}
                 className="min-h-14 min-w-0 flex-1 resize-none bg-transparent px-4 py-3 text-base text-white placeholder:text-gray-400 focus:outline-none"
               />

@@ -1123,6 +1123,17 @@ a {
 html[data-consent='set'] #cookie-consent {
   display: none;
 }
+/* Room for the banner from the first paint: who uses the keyboard before the scripts run would otherwise get the
+   focused element under it (WCAG 2.4.11), and it stayed there. The banner is 104-143 px tall, 149-217 px where its
+   text stands in a narrow column beside the buttons; 16 px to spare. CookieConsent.tsx then sets the exact value. */
+html:not([data-consent='set']):has(#cookie-consent) {
+  scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) and (max-width: 819.98px) {
+  html:not([data-consent='set']):has(#cookie-consent) {
+    scroll-padding-bottom: 15rem;
+  }
+}
 
 /* A submit button before React runs on the page (components/FormReady.tsx): it looks as usual for a second, then
    its label gives way to "Betöltés…". Visibility, not opacity: a screen reader gets the one text that is seen. */
