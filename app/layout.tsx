@@ -1,12 +1,11 @@
-/// <reference types="react/canary" />
 import type { Metadata, Viewport } from "next";
-import { ViewTransition } from 'react';
 import { Inter, Syne } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import DeferredLayoutEnhancements from './components/DeferredLayoutEnhancements';
 import LenisProvider from './components/LenisProvider';
+import PageCrossfade from './components/PageCrossfade';
 import { LanguageProvider } from './context/LanguageContext';
 import { cookies, headers } from 'next/headers';
 import Script from 'next/script';
@@ -248,7 +247,7 @@ export default async function RootLayout ( {
             <Header />
             <main id="main-content" className="pt-20">
               {/* page-to-page crossfade on client navigation (direction C); the header stays put */}
-              <ViewTransition>{children}</ViewTransition>
+              <PageCrossfade>{children}</PageCrossfade>
             </main>
             <Footer />
             {/* the video background and the phone's sticky call-to-action bar are both position: fixed, so
