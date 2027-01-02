@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // the go-live date of this version, with the ÁSZF (Peter GO 12491)
-const LAST_UPDATED = '2026. november 1.';
+const LAST_UPDATED = '2027. január 2.';
 
 const CONTACT_EMAIL = 'info@pohankaestarsa.com';
 const CONTACT_PHONE = '+36 30 429 1227';
@@ -140,8 +140,9 @@ const COOKIES = [
   {
     name: 'site-language',
     provider: 'Pohánka és Társa (saját)',
-    purpose: 'A választott nyelv megjegyzése (localStorage).',
-    retention: 'A böngésző tárhelyéből való törlésig',
+    // both exist: LanguageContext.jsx writes the localStorage key, middleware.ts sets the session cookie
+    purpose: 'A választott nyelv megjegyzése (localStorage és munkamenet-süti).',
+    retention: 'localStorage: a böngésző tárhelyéből való törlésig; süti: a böngésző bezárásáig',
     category: 'Szükséges',
   },
   {
@@ -287,8 +288,9 @@ export default function AdatvedelmiPage() {
         <section className="mt-10 text-gray-300 leading-relaxed">
           <h2 className="text-xl font-bold text-white">4. Sütik és böngészőoldali tárolás</h2>
           <p className="mt-3">
-            A weboldal a működéshez szükséges adatokat a böngésző helyi tárolójában (localStorage) tartja; ezekhez nem
-            kell hozzájárulás. Statisztikai sütit (Google Analytics) csak akkor helyezünk el, ha Ön a süti-sávon az
+            A weboldal a működéshez szükséges adatokat a böngésző helyi tárolójában (localStorage), a választott nyelvet
+            pedig egy munkamenet-sütiben is tartja; ezekhez nem kell hozzájárulás. Statisztikai sütit (Google
+            Analytics) csak akkor helyezünk el, ha Ön a süti-sávon az
             „Elfogadom" lehetőséget választja. A „Csak a szükségesek" választásával a Google Analytics egyáltalán nem
             töltődik be. Döntését bármikor módosíthatja az alábbi gombbal vagy a böngésző tárhelyének törlésével.
           </p>
